@@ -1,36 +1,180 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🏨 Hotel Management System
 
-## Getting Started
+A production-ready hotel property management system built with Next.js 14, Prisma, PostgreSQL, and TypeScript.
 
-First, run the development server:
+## ✨ Features
+
+- **Dashboard** — Real-time room occupancy, revenue, and activity stats
+- **Room Management** — CRUD rooms with status tracking
+- **Guest Check-In** — Comprehensive registration form
+- **Guest Check-Out** — Balance calculation, invoice PDF generation
+- **Guest History** — Searchable, filterable booking records
+- **Reports** — Date-range reports with PDF/print export
+- **Global Search** — Instant search across guests, rooms, and bookings
+- **Secure Login** — JWT-based single admin login
+
+---
+
+## 🚀 Quick Start
+
+### Prerequisites
+
+- Node.js 18+
+- PostgreSQL 14+ (or Docker)
+- npm
+
+### 1. Clone & Install
+
+```bash
+cd /Users/shaurya555/Desktop/dad
+npm install
+```
+
+### 2. Start Database
+
+**Option A — Docker (recommended):**
+```bash
+docker-compose up -d
+```
+
+**Option B — Local PostgreSQL:**
+
+Create a database manually and update `.env`:
+```bash
+createdb hotel_db
+```
+
+### 3. Configure Environment
+
+Edit `.env`:
+```env
+DATABASE_URL="postgresql://hotel_admin:secretpassword@localhost:5432/hotel_db?schema=public"
+JWT_SECRET="your-super-secret-key-here"
+```
+
+### 4. Initialize Database
+
+```bash
+# Generate Prisma client + push schema
+npm run db:push
+
+# Or run migrations (production-preferred):
+npm run db:migrate
+
+# Seed sample data (rooms, admin user, sample guests)
+npm run db:seed
+```
+
+### 5. Run the App
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+**Default Login:** `admin` / `admin123`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## 📋 Environment Variables
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Description | Default |
+|---|---|---|
+| `DATABASE_URL` | PostgreSQL connection string | Required |
+| `JWT_SECRET` | Secret key for JWT tokens | Required |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 🗄️ Prisma Commands
 
-## Deploy on Vercel
+```bash
+npm run db:push      # Push schema changes (development)
+npm run db:migrate   # Run migrations (production)
+npm run db:seed      # Seed sample data
+npm run db:studio    # Open Prisma Studio GUI
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 💾 Backup & Restore
+
+### Manual Backup
+```bash
+npm run backup
+# Backups are saved in ./backups/ directory (keeps 7 latest)
+```
+
+### Manual Restore
+```bash
+psql -h localhost -U hotel_admin -d hotel_db -f backups/backup-YYYY-MM-DD.sql
+```
+
+### Automated Daily Backup (cron)
+Add to crontab (`crontab -e`):
+```cron
+0 2 * * * cd /Users/shaurya555/Desktop/dad && node scripts/backup.mjs >> backups/backup.log 2>&1
+```
+
+---
+
+## 🏗️ Project Structure
+
+```
+src/
+├── app/
+│   ├── (main)/           # Protected app pages (wrapped in AppLayout)
+│   │   ├── page.tsx       # Dashboard
+│   │   ├── rooms/         # Room management
+│   │   ├── checkin/       # Guest check-in
+│   │   ├── checkout/      # Guest check-out
+│   │   ├── guests/        # Guest history
+│   │   └── reports/       # Reports & exports
+│   ├── api/               # API route handlers
+│   │   ├── auth/          # Login / Logout
+│   │   ├── rooms/         # Room CRUD
+│   │   ├── bookings/      # Booking CRUD + checkout
+│   │   ├── dashboard/     # Dashboard stats
+│   │   ├── reports/       # Report generation
+│   │   └── search/        # Global search
+│   └── login/             # Login page
+├── components/
+│   ├── ui/                # shadcn/ui components
+│   ├── AppLayout.tsx      # Sidebar + header layout
+│   └── GlobalSearch.tsx   # Global search component
+└── lib/
+    ├── prisma.ts          # Prisma client singleton
+    ├── auth.ts            # JWT utilities
+    ├── utils.ts           # Formatting utilities
+    ├── validations.ts     # Zod schemas
+    └── printUtils.ts      # PDF & print functions
+prisma/
+├── schema.prisma          # Database schema
+└── seed.ts               # Sample data seed
+```
+
+---
+
+## 🚢 Production Deployment
+
+```bash
+# Build the app
+npm run build
+
+# Start production server
+npm start
+
+# Or deploy to Vercel / Railway / DigitalOcean
+```
+
+For production, ensure:
+1. Set a strong `JWT_SECRET` in environment variables
+2. Use `npm run db:migrate` (not `db:push`)
+3. Run `npm run db:seed` once for initial admin user
+4. Change the admin password via database: `UPDATE "User" SET password = 'hashed_password' WHERE username = 'admin';`
+
+---
+
+## 📄 License
+
+MIT
